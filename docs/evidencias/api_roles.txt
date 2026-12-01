@@ -1,0 +1,17 @@
+$ curl /api/token (admin)  -> token JWT recibido
+$ curl -H "Bearer <consulta>" /api/dispositivos
+HTTP 200
+$ curl -X POST -H "Bearer <consulta>" /api/dispositivos/luz-sala/orden
+{"detail":"El rol «consulta» no puede enviar orden"}
+HTTP 403
+$ curl -X POST -H "Bearer <admin>" /api/dispositivos/luz-sala/orden
+{"orden_id":121,"dispositivo":"luz-sala","valor":true,"estado":"pendiente"}
+HTTP 202
+$ curl /api/dispositivos (sin token)
+{"detail":"Not authenticated"}
+HTTP 401
+$ curl -H "Bearer <admin>" /api/auditoria/verificar
+{"integra":true,"registros":247,"primer_registro_alterado":null}
+HTTP 200
+$ curl -H "Bearer <admin>" /api/metricas
+{"dispositivos":24,"en_linea":24,"lecturas":10200,"ordenes":121,"confirmadas":120,"fallidas":0,"latencia_promedio_ms":0.9,"eventos_auditoria":247}

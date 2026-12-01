@@ -1,0 +1,3 @@
+Prueba de cifrado en tránsito (Mosquitto 2.0.18, listener 8883 con certificados de raspberry/generar_certificados.sh)
+- Cliente con CA de CasaIoT: conexión aceptada, protocolo negociado TLSv1.3, mensaje casa/prueba/tls recibido.
+- Cliente sin TLS al mismo puerto: conexión rechazada (is_connected = False).

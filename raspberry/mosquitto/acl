@@ -1,0 +1,29 @@
+# /etc/mosquitto/acl  ·  Permisos por usuario de CasaIoT
+#
+# Regla general: cada dispositivo entra con un usuario igual a su id
+# (por ejemplo "luz-sala") y solo puede usar SUS topics.
+
+# --- Administrador: la página web. Ve y controla todo. ---
+user admin
+topic readwrite #
+
+# --- Pasarela en Python (guarda en SQLite y ejecuta reglas) ---
+# Lee todo; solo escribe órdenes (reglas automáticas), alertas y su propio estado.
+user pasarela
+topic read casa/#
+topic write casa/+/+/set
+topic write casa/sistema/alerta
+topic readwrite casa/sistema/pasarela/#
+
+# --- Invitado: para los dispositivos sorpresa del docente ---
+# Solo puede anunciarse y publicar en externo/...; queda "pendiente"
+# en la página hasta que el Admin lo apruebe.
+user invitado
+topic write casa/descubrir/#
+topic read casa/config/#
+topic readwrite externo/#
+
+# --- Dispositivos fijos: %u se reemplaza por el usuario (= id del dispositivo) ---
+pattern readwrite casa/+/%u/#
+pattern write casa/descubrir/%u
+pattern read casa/config/%u

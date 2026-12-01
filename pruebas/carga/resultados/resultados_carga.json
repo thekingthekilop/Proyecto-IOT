@@ -1,0 +1,49 @@
+{
+  "fecha": "2026-12-01 09:57:10",
+  "dispositivos_conectados": 24,
+  "parametros": {
+    "tasa_por_dispositivo": 2.0,
+    "duracion_s": 60.0,
+    "ordenes": 120
+  },
+  "telemetria_sostenida": {
+    "enviados": 2880,
+    "guardados": 2880,
+    "perdida_pct": 0.0,
+    "mensajes_por_s": 48.0,
+    "latencia_a_base_de_datos": {
+      "n": 2880,
+      "promedio_ms": 1.0,
+      "p50_ms": 0.54,
+      "p95_ms": 3.25,
+      "max_ms": 13.68
+    }
+  },
+  "ordenes": {
+    "enviadas": 120,
+    "registradas": 120,
+    "confirmadas": 120,
+    "fallidas": 0,
+    "pendientes": 0,
+    "latencia_ida_y_vuelta": {
+      "n": 120,
+      "promedio_ms": 0.87,
+      "p50_ms": 0.79,
+      "p95_ms": 1.37,
+      "max_ms": 2.52
+    }
+  },
+  "estres": {
+    "enviados": 7200,
+    "guardados": 7200,
+    "perdida_pct": 0.0,
+    "mensajes_por_s": 480.0,
+    "latencia_a_base_de_datos": {
+      "n": 7200,
+      "promedio_ms": 1.43,
+      "p50_ms": 1.24,
+      "p95_ms": 3.4,
+      "max_ms": 11.81
+    }
+  }
+}

@@ -1,0 +1,43 @@
+name: CI CasaIoT
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    name: Pruebas unitarias, de API e integración
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar Mosquitto (para las pruebas de integración)
+        run: sudo apt-get update && sudo apt-get install -y mosquitto mosquitto-clients
+      - name: Instalar dependencias
+        run: pip install -r pasarela/requirements.txt pytest httpx
+      - name: Ejecutar pruebas
+        run: python -m pytest pruebas -v --junitxml=reporte.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reporte-pruebas
+          path: reporte.xml
+
+  docker:
+    name: Validar y construir contenedores
+    runs-on: ubuntu-latest
+    needs: pruebas
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose config --quiet
+      - run: docker compose build
+      - name: Levantar el entorno y probar la API
+        run: |
+          docker compose up -d
+          for i in $(seq 1 30); do curl -fs http://localhost/api/salud && break; sleep 2; done
+          curl -fs http://localhost/api/salud
+          docker compose down

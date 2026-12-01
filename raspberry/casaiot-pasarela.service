@@ -1,0 +1,17 @@
+# /etc/systemd/system/casaiot-pasarela.service
+# sudo systemctl enable --now casaiot-pasarela
+[Unit]
+Description=CasaIoT pasarela (MQTT -> SQLite + API REST)
+After=network-online.target mosquitto.service
+Wants=mosquitto.service
+
+[Service]
+User=casaiot
+WorkingDirectory=/opt/casaiot/pasarela
+EnvironmentFile=/opt/casaiot/.env.pasarela
+ExecStart=/opt/casaiot/venv/bin/python -m casaiot_pasarela
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,137 @@
+@startuml clases
+!include _estilo.iuml
+skinparam linetype ortho
+skinparam nodesep 18
+skinparam ranksep 40
+hide empty members
+left to right direction
+
+enum TipoDispositivo {
+  INTERRUPTOR
+  ABRIR
+  SENSOR
+}
+enum EstadoOrden {
+  PENDIENTE
+  CONFIRMADA
+  FALLIDA
+}
+enum Rol {
+  ADMIN
+  CONSULTA
+}
+
+class Habitacion {
+  +id: str
+  +nombre: str
+  +forma: PathSVG
+}
+
+abstract class Dispositivo {
+  +id: str
+  +nombre: str
+  +modelo: str
+  +topicEstado: str
+  +topicSet: str
+  +topicOnline: str
+  +enLinea: bool
+  +ultimaVez: datetime
+  +posicion: (x: int, y: int)
+  +sorpresa: bool
+  +leerCarga(texto: str): Estado
+}
+class Interruptor {
+  +encendido: bool
+  +potenciaW: float
+  +ordenar(valor: bool): Orden
+}
+class AbrirCerrar {
+  +abierto: bool
+  +ordenar(valor: bool): Orden
+}
+class Sensor {
+  +unidad: str
+  +valor: float | str
+  +alerta: bool
+}
+
+class Lectura {
+  +id: int
+  +ts: datetime
+  +valorNum: float
+  +valorTxt: str
+  +activo: bool
+  +alerta: bool
+  +carga: json
+}
+class Orden {
+  +id: int
+  +tsEnvio: datetime
+  +valor: bool
+  +origen: str
+  +estado: EstadoOrden
+  +latenciaMs: float
+  +confirmar(estado: Estado): bool
+  +vencer(): void
+}
+class EventoAuditoria {
+  +id: int
+  +ts: datetime
+  +actor: str
+  +accion: str
+  +objeto: str
+  +hashPrev: str
+  +hash: str
+  +calcularHuella(): str
+}
+class UsuarioAPI {
+  +usuario: str
+  -hashClave: str
+  +rol: Rol
+  +verificarClave(clave: str): bool
+}
+class DispositivoPendiente {
+  +clave: str
+  +origen: anuncio | topic
+  +topic: str
+  +ultimoDato: str
+  +aprobar(nombre, habitacion, tipo, x, y): Dispositivo
+  +ignorar(): void
+}
+class Escena {
+  +id: str
+  +nombre: str
+  +acciones: Map<str, bool>
+  +ejecutar(): List<Orden>
+}
+class Pasarela <<servicio>> {
+  +procesar(topic: str, carga: str): void
+  +ordenar(id: str, valor: bool, origen: str): int
+  +vencerOrdenes(): int
+  +aplicarRegistro(json: str): void
+}
+class MotorReglas <<servicio>> {
+  +evaluar(id: str, estado, estados): List<Accion>
+  +intrusion(estados): bool
+}
+
+Dispositivo <|-- Interruptor
+Dispositivo <|-- AbrirCerrar
+Dispositivo <|-- Sensor
+Dispositivo --> TipoDispositivo
+Habitacion "1" o-- "0..*" Dispositivo : contiene
+Dispositivo "1" *-- "0..*" Lectura : registra
+Dispositivo "1" *-- "0..*" Orden : recibe
+Orden --> EstadoOrden
+UsuarioAPI --> Rol
+Escena "0..*" --> "1..*" Dispositivo : actúa sobre
+DispositivoPendiente ..> Dispositivo : <<crea>>
+Pasarela "1" --> "1" MotorReglas : usa
+Pasarela "1" --> "0..*" EventoAuditoria : escribe
+Pasarela ..> Orden
+Pasarela ..> Lectura
+EventoAuditoria "1" --> "0..1" EventoAuditoria : hashPrev
+TipoDispositivo -[hidden]right- EstadoOrden
+EstadoOrden -[hidden]right- Rol
+Sensor -[hidden]down- TipoDispositivo
+@enduml

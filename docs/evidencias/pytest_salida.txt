@@ -1,0 +1,52 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /home/claude/casaiot
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 43 items
+
+pruebas/test_api.py::test_salud_sin_token PASSED                         [  2%]
+pruebas/test_api.py::test_sin_token_401 PASSED                           [  4%]
+pruebas/test_api.py::test_clave_incorrecta_401_y_queda_auditado PASSED   [  6%]
+pruebas/test_api.py::test_token_alterado_401 PASSED                      [  9%]
+pruebas/test_api.py::test_consulta_puede_leer PASSED                     [ 11%]
+pruebas/test_api.py::test_consulta_no_puede_controlar_ni_ver_auditoria[post-/api/dispositivos/luz-sala/orden] PASSED [ 13%]
+pruebas/test_api.py::test_consulta_no_puede_controlar_ni_ver_auditoria[get-/api/auditoria] PASSED [ 16%]
+pruebas/test_api.py::test_consulta_no_puede_controlar_ni_ver_auditoria[get-/api/auditoria/verificar] PASSED [ 18%]
+pruebas/test_api.py::test_admin_envia_orden_y_se_confirma PASSED         [ 20%]
+pruebas/test_api.py::test_orden_a_dispositivo_inexistente_404 PASSED     [ 23%]
+pruebas/test_api.py::test_verificar_auditoria PASSED                     [ 25%]
+pruebas/test_api.py::test_openapi_disponible PASSED                      [ 27%]
+pruebas/test_auditoria.py::test_cadena_integra PASSED                    [ 30%]
+pruebas/test_auditoria.py::test_no_se_puede_modificar_ni_borrar PASSED   [ 32%]
+pruebas/test_auditoria.py::test_detecta_alteracion_aunque_quiten_los_triggers PASSED [ 34%]
+pruebas/test_auditoria.py::test_cada_registro_apunta_al_anterior PASSED  [ 37%]
+pruebas/test_carga.py::test_interruptor_json PASSED                      [ 39%]
+pruebas/test_carga.py::test_interruptor_texto_plano PASSED               [ 41%]
+pruebas/test_carga.py::test_potencia_del_enchufe PASSED                  [ 44%]
+pruebas/test_carga.py::test_abrir_cerrar PASSED                          [ 46%]
+pruebas/test_carga.py::test_sensor_numerico_y_coma_decimal PASSED        [ 48%]
+pruebas/test_carga.py::test_sensor_de_estado_con_alerta PASSED           [ 51%]
+pruebas/test_carga.py::test_carga_vacia_no_rompe PASSED                  [ 53%]
+pruebas/test_carga.py::test_en_linea PASSED                              [ 55%]
+pruebas/test_integracion_mqtt.py::test_sin_credenciales_se_rechaza PASSED [ 58%]
+pruebas/test_integracion_mqtt.py::test_acl_cada_dispositivo_solo_en_su_topic PASSED [ 60%]
+pruebas/test_integracion_mqtt.py::test_acl_invitado_solo_puede_anunciarse PASSED [ 62%]
+pruebas/test_integracion_mqtt.py::test_flujo_completo_web_pasarela_dispositivo PASSED [ 65%]
+pruebas/test_ordenes.py::test_carga_los_20_dispositivos PASSED           [ 67%]
+pruebas/test_ordenes.py::test_orden_desde_la_web_y_confirmacion PASSED   [ 69%]
+pruebas/test_ordenes.py::test_estado_distinto_no_confirma PASSED         [ 72%]
+pruebas/test_ordenes.py::test_orden_sin_respuesta_queda_fallida PASSED   [ 74%]
+pruebas/test_ordenes.py::test_orden_por_api_publica_y_no_se_duplica_con_el_eco PASSED [ 76%]
+pruebas/test_ordenes.py::test_un_sensor_no_recibe_ordenes PASSED         [ 79%]
+pruebas/test_ordenes.py::test_transaccion_hace_rollback_si_algo_falla PASSED [ 81%]
+pruebas/test_ordenes.py::test_lectura_de_sensor_numerico PASSED          [ 83%]
+pruebas/test_ordenes.py::test_topic_desconocido_se_audita_una_vez PASSED [ 86%]
+pruebas/test_ordenes.py::test_registro_de_la_pagina_agrega_dispositivo_aprobado PASSED [ 88%]
+pruebas/test_reglas.py::test_gas_enciende_extractor_y_arma_alarma PASSED [ 90%]
+pruebas/test_reglas.py::test_gas_no_repite_si_ya_estan_activos PASSED    [ 93%]
+pruebas/test_reglas.py::test_fuga_de_agua_cierra_riego PASSED            [ 95%]
+pruebas/test_reglas.py::test_intrusion PASSED                            [ 97%]
+pruebas/test_reglas.py::test_regla_de_gas_en_la_pasarela PASSED          [100%]
+
+-- generated xml file: /home/claude/casaiot/docs/evidencias/pytest_junit.xml ---
+============================== 43 passed in 8.49s ==============================

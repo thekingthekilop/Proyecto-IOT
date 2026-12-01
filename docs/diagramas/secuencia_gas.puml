@@ -1,0 +1,38 @@
+@startuml secuencia_gas
+!include _estilo.iuml
+autonumber
+participant "Sensor de gas\nMQ-2" as G
+participant "Mosquitto" as B
+participant "Pasarela" as P
+participant "Motor de reglas" as R
+database "SQLite" as D
+participant "Extractor" as X
+participant "Alarma" as L
+participant "Página web" as W
+
+G -> B : PUBLISH casa/cocina/gas/estado {"valor":"Gas detectado","alerta":true}
+par
+  B -> W : estado
+  W -> W : Banner rojo, cocina en rojo, pitido
+else
+  B -> P : estado
+  P -> D : BEGIN; INSERT lectura; INSERT auditoría «alerta»; COMMIT
+  P -> R : evaluar("gas", estado, estados)
+  R --> P : [(extractor, on), (alarma, on)]
+  loop por cada acción
+    P -> D : INSERT orden (origen = regla); INSERT auditoría
+    P -> B : PUBLISH .../set {"on":true}
+  end
+end
+newpage
+B -> X : casa/cocina/extractor/set
+B -> L : casa/exterior/alarma/set
+X -> B : estado {"on":true}
+L -> B : estado {"on":true}
+B -> P : estados
+P -> D : UPDATE órdenes = confirmada
+B -> W : estados → «Extractor encendido», «Alarma armada»
+opt la alarma armada detecta puerta abierta o movimiento
+  P -> B : PUBLISH casa/sistema/alerta {"tipo":"intrusion"}
+end
+@enduml

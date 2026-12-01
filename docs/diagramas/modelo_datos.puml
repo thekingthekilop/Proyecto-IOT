@@ -1,0 +1,66 @@
+@startuml modelo_datos
+!include _estilo.iuml
+skinparam linetype ortho
+hide circle
+hide methods
+entity "dispositivo" as d {
+  * id : TEXT <<PK>>
+  --
+  * nombre : TEXT
+  * habitacion : TEXT
+  * tipo : TEXT {interruptor, abrir, sensor}
+  icono : TEXT
+  modelo : TEXT
+  * topic_estado : TEXT <<UNIQUE>>
+  topic_set : TEXT
+  topic_online : TEXT
+  * sorpresa : INTEGER
+  * en_linea : INTEGER
+  ultima_vez : REAL
+  * creado : REAL
+}
+entity "lectura" as l {
+  * id : INTEGER <<PK, AUTOINC>>
+  --
+  * dispositivo_id : TEXT <<FK>>
+  * ts : REAL
+  valor_num : REAL
+  valor_txt : TEXT
+  activo : INTEGER
+  * alerta : INTEGER
+  * carga : TEXT (JSON)
+}
+entity "orden" as o {
+  * id : INTEGER <<PK, AUTOINC>>
+  --
+  * dispositivo_id : TEXT <<FK>>
+  * ts_envio : REAL
+  * valor : INTEGER
+  * origen : TEXT {web, api, regla}
+  * estado : TEXT {pendiente, confirmada, fallida}
+  ts_cierre : REAL
+  latencia_ms : REAL
+}
+entity "auditoria" as a {
+  * id : INTEGER <<PK, AUTOINC>>
+  --
+  * ts : REAL
+  * actor : TEXT
+  * accion : TEXT
+  objeto : TEXT
+  detalle : TEXT (JSON)
+  * hash_prev : TEXT
+  * hash : TEXT <<UNIQUE>>
+  ..
+  triggers: sin UPDATE, sin DELETE
+}
+entity "usuario_api" as u {
+  * usuario : TEXT <<PK>>
+  --
+  * hash : TEXT (PBKDF2-SHA256)
+  * rol : TEXT {admin, consulta}
+}
+d ||--o{ l
+d ||--o{ o
+a |o--o| a : hash_prev
+@enduml

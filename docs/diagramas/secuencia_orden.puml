@@ -1,0 +1,40 @@
+@startuml secuencia_orden
+!include _estilo.iuml
+autonumber
+actor Administrador as A
+participant "Página web\n(navegador)" as W
+participant "Mosquitto\n(broker + ACL)" as B
+participant "Pasarela\n(Python)" as P
+database "SQLite" as D
+participant "ESP32\nLuz de la sala" as E
+
+A -> W : Toca «Luz de la sala»
+W -> W : Validar: dispositivo en línea
+alt dispositivo sin conexión
+  W --> A : Aviso «Luz de la sala está sin conexión»
+else en línea
+  W -> B : PUBLISH casa/sala/luz-sala/set {"on":true} (QoS 1)
+  B -> B : ACL: ¿admin puede escribir?
+  W -> W : Estado optimista + temporizador 5 s
+  par entrega concurrente a los suscriptores
+    B -> P : casa/sala/luz-sala/set
+    P -> D : BEGIN; INSERT orden (pendiente); INSERT auditoría; COMMIT
+  else
+    B -> E : casa/sala/luz-sala/set
+    E -> E : Activar relé
+  end
+newpage
+  alt el dispositivo confirma antes de 5 s
+    E -> B : PUBLISH .../estado {"on":true,"rssi":-60} (retenido)
+    B -> W : .../estado
+    W -> W : Cancelar temporizador
+    W --> A : «Encendida» (luz cálida en el plano)
+    B -> P : .../estado
+    P -> D : BEGIN; INSERT lectura; UPDATE orden = confirmada (latencia); INSERT auditoría; COMMIT
+  else sin respuesta en 5 s
+    W -> W : Revertir estado
+    W --> A : «Luz de la sala no respondió»
+    P -> D : UPDATE orden = fallida; INSERT auditoría
+  end
+end
+@enduml

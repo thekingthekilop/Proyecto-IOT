@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0F1A2E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CasaIoT">
+  <title>CasaIoT · Panel de la casa</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icono-192.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+  <!-- ============ INGRESO ============ -->
+  <section id="ingreso" class="ingreso" aria-labelledby="ingreso-titulo">
+    <div class="ingreso-arte" aria-hidden="true">
+      <svg viewBox="0 0 1000 680" id="ingreso-plano"></svg>
+    </div>
+    <form class="ingreso-caja" id="form-ingreso" autocomplete="on">
+      <div class="marca marca-grande">
+        <span class="marca-logo" aria-hidden="true"></span>
+        <span>CasaIoT</span>
+      </div>
+      <h1 id="ingreso-titulo">Entra al panel de la casa</h1>
+      <p class="ingreso-sub">Usa la cuenta de administrador del broker que corre en la Raspberry Pi.</p>
+
+      <label class="campo">
+        <span>Usuario</span>
+        <input name="usuario" id="in-usuario" autocomplete="username" value="admin" required>
+      </label>
+      <label class="campo">
+        <span>Contraseña</span>
+        <input name="clave" id="in-clave" type="password" autocomplete="current-password" required>
+      </label>
+      <details class="avanzado">
+        <summary>Dirección de la Raspberry Pi</summary>
+        <div class="fila-campos">
+          <label class="campo"><span>Equipo</span><input id="in-host" placeholder="192.168.4.1"></label>
+          <label class="campo campo-corto"><span>Puerto</span><input id="in-puerto" inputmode="numeric" placeholder="9001"></label>
+        </div>
+      </details>
+      <p class="ingreso-error" id="ingreso-error" role="alert" hidden></p>
+      <button class="btn btn-primario btn-ancho" type="submit" id="btn-ingresar">Ingresar</button>
+      <button class="btn btn-fantasma btn-ancho" type="button" id="btn-demo">Probar en modo demostración</button>
+      <p class="ingreso-pie">La página funciona sin internet: todo vive en la red <b>CasaIoT</b>.</p>
+    </form>
+  </section>
+
+  <!-- ============ APLICACIÓN ============ -->
+  <div id="app" class="app" hidden>
+    <aside class="nav" aria-label="Secciones">
+      <div class="marca"><span class="marca-logo" aria-hidden="true"></span><span>CasaIoT</span></div>
+      <nav class="nav-links">
+        <button class="nav-link" data-vista="inicio"><span data-ic="home"></span><span>Inicio</span></button>
+        <button class="nav-link" data-vista="plano"><span data-ic="plan"></span><span>Plano</span></button>
+        <button class="nav-link" data-vista="dispositivos"><span data-ic="list"></span><span>Dispositivos</span><b class="nav-badge" id="badge-pendientes" hidden>0</b></button>
+        <button class="nav-link" data-vista="actividad"><span data-ic="activity"></span><span>Actividad</span></button>
+        <button class="nav-link" data-vista="ajustes"><span data-ic="settings"></span><span>Ajustes</span></button>
+      </nav>
+      <div class="nav-pie">
+        <div class="conexion" id="conexion" aria-live="polite"></div>
+        <button class="btn btn-fantasma btn-chico" id="btn-salir"><span data-ic="logout"></span> Salir</button>
+      </div>
+    </aside>
+
+    <main class="principal" id="principal">
+      <div class="alerta-global" id="alerta-global" role="alert" hidden></div>
+
+      <!-- INICIO -->
+      <section class="vista" id="v-inicio" data-vista="inicio">
+        <header class="cabecera">
+          <div>
+            <h1 class="saludo" id="saludo">Buenas noches</h1>
+            <p class="resumen" id="resumen-frase">Conectando con la casa…</p>
+          </div>
+          <div class="cabecera-acciones">
+            <div class="conexion conexion-movil" id="conexion-movil"></div>
+          </div>
+        </header>
+
+        <div class="heroe">
+          <div class="heroe-plano panel" >
+            <div class="panel-cabeza">
+              <h2>La casa ahora</h2>
+              <button class="btn btn-fantasma btn-chico" data-ir="plano"><span data-ic="expand"></span> Abrir plano</button>
+            </div>
+            <div class="mini-plano" id="mini-plano"></div>
+          </div>
+          <div class="heroe-datos" id="heroe-datos"></div>
+        </div>
+
+        <section class="bloque" aria-labelledby="t-escenas">
+          <h2 id="t-escenas" class="bloque-titulo">Escenas</h2>
+          <div class="escenas" id="escenas"></div>
+        </section>
+
+        <div id="aviso-pendientes"></div>
+
+        <section class="bloque" aria-labelledby="t-hab">
+          <div class="bloque-cabeza">
+            <h2 id="t-hab" class="bloque-titulo">Habitaciones</h2>
+            <div class="chips" id="chips-hab" role="tablist" aria-label="Filtrar por habitación"></div>
+          </div>
+          <div id="habitaciones"></div>
+        </section>
+      </section>
+
+      <!-- PLANO -->
+      <section class="vista vista-plano" id="v-plano" data-vista="plano" hidden>
+        <header class="cabecera cabecera-plano">
+          <div>
+            <h1 class="titulo-vista">Plano de la casa</h1>
+            <p class="resumen">Toca un dispositivo para verlo o controlarlo.</p>
+          </div>
+        </header>
+        <div class="escena" id="escena">
+          <div class="escena-barra">
+            <div class="chips" id="capas" aria-label="Capas del plano">
+              <button class="chip activo" data-capa="nombres">Nombres</button>
+              <button class="chip activo" data-capa="luces">Luces</button>
+              <button class="chip activo" data-capa="sensores">Sensores</button>
+              <button class="chip activo" data-capa="seguridad">Seguridad</button>
+            </div>
+            <div class="escena-herr">
+              <button class="btn-icono" id="btn-mover" title="Mover dispositivos" aria-pressed="false"><span data-ic="move"></span><span class="solo-ancho">Mover</span></button>
+              <button class="btn-icono" id="btn-zoom-menos" title="Alejar"><span data-ic="minus"></span></button>
+              <button class="btn-icono" id="btn-zoom-mas" title="Acercar"><span data-ic="plus"></span></button>
+              <button class="btn-icono" id="btn-centrar" title="Ver toda la casa"><span data-ic="home"></span></button>
+              <button class="btn-icono btn-full" id="btn-full" title="Pantalla completa"><span data-ic="expand"></span><span class="solo-ancho">Pantalla completa</span></button>
+            </div>
+          </div>
+          <div class="escena-lienzo" id="plano-grande"></div>
+          <div class="escena-hud" id="hud" aria-hidden="true"></div>
+          <div class="escena-aviso" id="aviso-ubicar" hidden></div>
+          <div class="leyenda" id="leyenda">
+            <span><i class="punto p-on"></i>Encendido</span>
+            <span><i class="punto p-ok"></i>Sensor normal</span>
+            <span><i class="punto p-alerta"></i>Alerta</span>
+            <span><i class="punto p-off"></i>Sin conexión</span>
+          </div>
+        </div>
+        <p class="giro"><span data-ic="expand"></span>Para la sustentación: pantalla completa con el celular de lado.</p>
+      </section>
+
+      <!-- DISPOSITIVOS -->
+      <section class="vista" id="v-dispositivos" data-vista="dispositivos" hidden>
+        <header class="cabecera">
+          <div>
+            <h1 class="titulo-vista">Dispositivos</h1>
+            <p class="resumen" id="capacidad-frase"></p>
+          </div>
+        </header>
+        <div class="capacidad" id="capacidad"></div>
+        <div id="lista-pendientes"></div>
+        <div class="filtros">
+          <label class="buscador">
+            <span data-ic="search"></span>
+            <input id="buscar" type="search" placeholder="Buscar por nombre, habitación o topic" aria-label="Buscar dispositivo">
+          </label>
+          <div class="chips" id="chips-tipo">
+            <button class="chip activo" data-tipo="todos">Todos</button>
+            <button class="chip" data-tipo="interruptor">Controles</button>
+            <button class="chip" data-tipo="sensor">Sensores</button>
+            <button class="chip" data-tipo="fuera">Sin conexión</button>
+          </div>
+        </div>
+        <div class="tabla-wrap"><table class="tabla" id="tabla"></table></div>
+      </section>
+
+      <!-- ACTIVIDAD -->
+      <section class="vista" id="v-actividad" data-vista="actividad" hidden>
+        <header class="cabecera">
+          <div>
+            <h1 class="titulo-vista">Actividad</h1>
+            <p class="resumen">Lo que ha pasado en la casa desde que abriste el panel.</p>
+          </div>
+        </header>
+        <div class="chips" id="chips-log">
+          <button class="chip activo" data-log="todo">Todo</button>
+          <button class="chip" data-log="alerta">Alertas</button>
+          <button class="chip" data-log="comando">Órdenes</button>
+          <button class="chip" data-log="dispositivo">Dispositivos</button>
+        </div>
+        <ol class="linea-tiempo" id="log"></ol>
+      </section>
+
+      <!-- AJUSTES -->
+      <section class="vista" id="v-ajustes" data-vista="ajustes" hidden>
+        <header class="cabecera">
+          <div>
+            <h1 class="titulo-vista">Ajustes</h1>
+            <p class="resumen">Conexión con la Raspberry Pi y herramientas para la sustentación.</p>
+          </div>
+        </header>
+        <div class="ajustes">
+          <section class="panel">
+            <h2>Conexión</h2>
+            <dl class="datos" id="datos-conexion"></dl>
+          </section>
+          <section class="panel">
+            <h2>Alertas</h2>
+            <label class="interruptor-fila">
+              <span><b>Sonido de alerta</b><small>Suena un pitido mientras haya una alerta activa.</small></span>
+              <input type="checkbox" id="aj-sonido" class="switch" checked>
+            </label>
+          </section>
+          <section class="panel" id="panel-demo">
+            <h2>Demostración</h2>
+            <p class="nota">Simula eventos para mostrar cómo reacciona la plataforma. En modo real, estas órdenes se publican en el broker como si las enviara un dispositivo.</p>
+            <div class="botonera">
+              <button class="btn" id="sim-sorpresa"><span data-ic="sparkle"></span> Dispositivo sorpresa</button>
+              <button class="btn" id="sim-gas"><span data-ic="flame"></span> Fuga de gas</button>
+              <button class="btn" id="sim-mov"><span data-ic="motion"></span> Movimiento en la entrada</button>
+              <button class="btn" id="sim-puerta"><span data-ic="door"></span> Abrir puerta</button>
+            </div>
+          </section>
+          <section class="panel">
+            <h2>Registro de dispositivos</h2>
+            <p class="nota">Nombres, habitaciones y posiciones en el plano. Se guarda en el broker (<code>casa/sistema/registro</code>) para que todos los equipos vean lo mismo.</p>
+            <div class="botonera">
+              <button class="btn" id="aj-descargar"><span data-ic="download"></span> Descargar registro</button>
+              <button class="btn btn-peligro" id="aj-restablecer"><span data-ic="trash"></span> Restablecer posiciones</button>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- Detalle de un dispositivo -->
+    <div class="velo" id="velo" hidden></div>
+    <aside class="detalle" id="detalle" aria-modal="true" role="dialog" aria-labelledby="det-nombre" hidden></aside>
+
+    <!-- Aprobar dispositivo nuevo -->
+    <dialog class="modal" id="modal-aprobar" aria-labelledby="ap-titulo">
+      <form method="dialog" id="form-aprobar" class="modal-caja"></form>
+    </dialog>
+
+    <div class="tostadas" id="tostadas" aria-live="polite"></div>
+  </div>
+
+  <script src="vendor/mqtt.min.js"></script>
+  <script src="js/iconos.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/plano.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

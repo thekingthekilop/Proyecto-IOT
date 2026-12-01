@@ -1,0 +1,23 @@
+@startgantt sprints
+skinparam defaultFontName "DejaVu Sans"
+<style>
+ganttDiagram {
+  task { FontSize 18 }
+  timeline { FontSize 16 }
+  milestone { FontSize 18 }
+}
+</style>
+language es
+printscale weekly zoom 3
+Label on first column and left aligned
+Project starts 2026-10-26
+saturday are closed
+sunday are closed
+[Sprint 0: requisitos y arquitectura] starts 2026-10-26 and lasts 5 days
+[Sprint 1: contrato MQTT, roles y red CasaIoT] starts 2026-11-02 and lasts 5 days
+[Sprint 2: mockup interactivo y tablero Kanban] starts 2026-11-09 and lasts 5 days
+[Sprint 3: página web definitiva y plano] starts 2026-11-16 and lasts 5 days
+[Sprint 4: Raspberry Pi, red y maqueta] starts 2026-11-23 and lasts 5 days
+[Sprint 5: pasarela, pruebas, Docker, CI y entrega] starts 2026-11-30 and lasts 3 days
+[Entrega final] happens 2026-12-02
+@endgantt

@@ -1,0 +1,48 @@
+@startuml secuencia_sorpresa
+!include _estilo.iuml
+autonumber
+participant "Dispositivo\nsorpresa" as S
+participant "Mosquitto" as B
+participant "Pasarela" as P
+database "SQLite" as D
+participant "Página web" as W
+actor Administrador as A
+
+alt el dispositivo usa el protocolo de anuncio
+  S -> B : PUBLISH casa/descubrir/esp32-7f3a {"modelo":"DHT11"}
+  B -> B : ACL usuario «invitado»: solo casa/descubrir/#
+  B -> P : casa/descubrir/esp32-7f3a
+  P -> D : INSERT auditoría «dispositivo_detectado»
+  B -> W : casa/descubrir/esp32-7f3a
+else publica en un topic desconocido
+  S -> B : PUBLISH externo/sensor1 "23.5"
+  B -> W : externo/sensor1
+  B -> P : externo/sensor1
+  P -> D : INSERT auditoría «topic_desconocido» (una sola vez)
+end
+W -> W : Crear tarjeta «Esperando aprobación»\n(no se muestra ni se controla)
+W --> A : Aviso «Hay un dispositivo nuevo en la red»
+A -> W : Revisar y aprobar
+opt capacidad llena (24 de 24)
+  W --> A : «La casa ya tiene 24 dispositivos»
+end
+newpage
+alt aprueba
+  A -> W : Nombre, habitación, tipo, ícono
+  opt ubicar en el plano
+    A -> W : Toca el plano
+    W -> W : habEn(x, y) elige la habitación
+  end
+  W -> B : PUBLISH casa/config/esp32-7f3a {"topic": ...} (retenido)
+  B -> S : nuevo topic asignado
+  W -> B : PUBLISH casa/sistema/registro (retenido)
+  B -> P : registro
+  P -> D : BEGIN; UPSERT dispositivo; auditoría; COMMIT
+  S -> B : PUBLISH .../temp-hab/estado 22.8
+  B -> W : aparece en el plano y en el panel
+  B -> P : estado → INSERT lectura
+else ignora
+  A -> W : Ignorar
+  W -> B : borra casa/descubrir/esp32-7f3a y lo bloquea en el registro
+end
+@enduml

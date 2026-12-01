@@ -1,0 +1,29 @@
+@startuml despliegue
+!include _estilo.iuml
+skinparam linetype polyline
+
+node "Celular / PC\n(Chrome, Safari, Firefox)" as CLI {
+  artifact "index.html + js + css" as A1
+}
+node "Raspberry Pi 3 Model B\nRaspberry Pi OS Lite 64 bits\n192.168.4.1" as RPI {
+  node "Docker Compose o systemd" as DC {
+    component "nginx:1.27\n:80" as N
+    component "eclipse-mosquitto:2.0\n:1883 :9001 (:8883 :9443 TLS)" as M
+    component "casaiot-pasarela\n(python:3.11)\n:8000" as P
+  }
+  database "volumen pasarela-datos\ncasaiot.db (SQLite WAL)" as V
+  component "NetworkManager\npunto de acceso «CasaIoT»\nWPA2, 2,4 GHz, DHCP" as AP
+}
+node "ESP32 / ESP8266\n(20 fijos + 4 sorpresa)" as ESP {
+  artifact "firmware .ino" as F
+}
+
+CLI -- AP : Wi-Fi 802.11n
+ESP -- AP : Wi-Fi 802.11n
+CLI ..> N : HTTP
+CLI ..> M : WebSocket MQTT
+ESP ..> M : MQTT QoS 1, LWT
+P ..> M : MQTT
+P -- V
+N ..> P : /api
+@enduml

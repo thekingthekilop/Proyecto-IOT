@@ -1,0 +1,38 @@
+@startuml componentes
+!include _estilo.iuml
+skinparam linetype polyline
+skinparam componentStyle rectangle
+skinparam nodesep 30
+skinparam ranksep 45
+
+package "Cliente (PC o celular)" as PC {
+  [Página web CasaIoT\napp.js · plano.js · config.js] as WEB
+}
+package "Raspberry Pi 3" as RPI {
+  [Nginx\nservidor web + gateway /api] as NG
+  [Mosquitto\nbroker MQTT + ACL por rol] as MQ
+  package "Pasarela (Python)" as PY {
+    [API REST FastAPI\nJWT + RBAC + Swagger] as API
+    [Servicio MQTT] as SV
+    [Motor de reglas] as RG
+    [Seguridad\nPBKDF2 · JWT] as SEC
+  }
+  database "SQLite\nlecturas · órdenes\nauditoría encadenada" as DB
+}
+package "Dispositivos" as PD {
+  [Firmware ESP32/ESP8266\nPubSubClient] as FW
+  [Dispositivo sorpresa] as SP
+}
+
+WEB -down-> NG : HTTP :80
+WEB -down-> MQ : WebSocket :9001
+NG -down-> API : proxy :8000
+API -right-> SV : ordenar()
+API -down-> SEC
+API -down-> DB : consultas SQL
+SV -down-> DB : transacciones
+SV -right-> RG
+SV -up-> MQ : suscripción casa/#
+FW -up-> MQ : MQTT 1883/TLS 8883
+SP -up-> MQ : MQTT (invitado)
+@enduml

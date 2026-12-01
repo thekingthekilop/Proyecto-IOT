@@ -1,0 +1,40 @@
+# /etc/nginx/sites-available/casaiot
+# Sirve la página desde la Raspberry Pi en http://192.168.4.1
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+
+    root /var/www/casaiot;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Archivos que casi nunca cambian: el navegador los guarda 7 días
+    location ~* \.(woff2|png|svg)$ {
+        expires 7d;
+    }
+    location ~* \.(js|css)$ {
+        add_header Cache-Control "no-cache";
+    }
+
+    # API REST de la pasarela (Swagger en /api/docs)
+    location /api/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+    }
+
+    # OPCIONAL: pasar el MQTT por el mismo puerto 80.
+    # Si lo activan, en web/js/config.js pongan  puerto: 80, ruta: '/mqtt'
+    # location /mqtt {
+    #     proxy_pass http://127.0.0.1:9001;
+    #     proxy_http_version 1.1;
+    #     proxy_set_header Upgrade $http_upgrade;
+    #     proxy_set_header Connection "upgrade";
+    #     proxy_read_timeout 1h;
+    # }
+}
